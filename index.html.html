@@ -1,0 +1,710 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ClubFlow — Protótipo</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#0F1E18;
+    --page:#0A1712;
+    --surface:#16281F;
+    --surface-alt:#1E3428;
+    --surface-hi:#274332;
+    --line:#2E4A3A;
+    --cream:#F4EFE2;
+    --cream-dim:#C9CDBF;
+    --muted:#8CA495;
+    --amber:#E7A93C;
+    --amber-ink:#3A2A0C;
+    --lime:#9ADB5A;
+    --red:#E2543A;
+    --radius:20px;
+    --radius-sm:12px;
+    --font-display:'Space Grotesk', sans-serif;
+    --font-body:'Manrope', sans-serif;
+  }
+  html.light{
+    --bg:#F4EFE2;
+    --page:#EBE4D2;
+    --surface:#FFFDF8;
+    --surface-alt:#FBF6E9;
+    --surface-hi:#F1E9D4;
+    --line:#E1D8BE;
+    --cream:#152018;
+    --cream-dim:#3C4A3F;
+    --muted:#748475;
+  }
+  *{box-sizing:border-box; margin:0; padding:0;}
+  body{
+    background:var(--page);
+    font-family:var(--font-body);
+    color:var(--cream);
+    min-height:100vh;
+    display:flex;
+    align-items:flex-start;
+    justify-content:center;
+    padding:36px 16px;
+    transition:background .3s;
+  }
+  .stage{ display:flex; gap:28px; flex-wrap:wrap; align-items:flex-start; justify-content:center; }
+
+  /* ---------- Court-line signature divider ---------- */
+  .net-divider{
+    display:flex; align-items:center; gap:8px;
+    margin:18px 0; opacity:.55;
+  }
+  .net-divider::before, .net-divider::after{
+    content:''; flex:1; height:1px;
+    background-image:linear-gradient(to right, var(--line) 50%, transparent 0%);
+    background-size:8px 1px; background-repeat:repeat-x;
+  }
+  .net-divider span{ width:5px; height:5px; border-radius:50%; background:var(--muted); }
+
+  /* ---------- Phone frame ---------- */
+  .phone{
+    width:390px; height:820px;
+    background:var(--bg);
+    border-radius:46px;
+    border:10px solid #050B08;
+    box-shadow:0 30px 70px rgba(0,0,0,.55), inset 0 0 0 1px rgba(255,255,255,.03);
+    position:relative;
+    overflow:hidden;
+    display:flex; flex-direction:column;
+  }
+  html.light .phone{ border-color:#111; }
+  .notch{
+    position:absolute; top:0; left:50%; transform:translateX(-50%);
+    width:120px; height:26px; background:#050B08; border-radius:0 0 16px 16px; z-index:50;
+  }
+  .status-time{
+    position:absolute; top:8px; left:24px; font-size:12px; font-family:var(--font-display); color:var(--cream); z-index:40; letter-spacing:.5px;
+  }
+  .screen{
+    position:absolute; inset:0;
+    display:none;
+    flex-direction:column;
+    padding-top:44px;
+    animation:fade .25s ease;
+  }
+  .screen.active{ display:flex; }
+  @keyframes fade{ from{opacity:0; transform:translateY(6px);} to{opacity:1; transform:translateY(0);} }
+
+  .scroll{ overflow-y:auto; flex:1; padding:18px 20px 100px; }
+  .scroll::-webkit-scrollbar{ width:0; }
+
+  /* ---------- Typography ---------- */
+  h1,h2,h3{ font-family:var(--font-display); letter-spacing:-.01em; }
+  .eyebrow{ font-size:11px; text-transform:uppercase; letter-spacing:.14em; color:var(--muted); font-weight:700; }
+  .greet{ font-size:22px; font-weight:600; margin-top:4px; }
+  .muted{ color:var(--muted); font-size:13px; }
+
+  /* ---------- Login screen ---------- */
+  .login-wrap{ flex:1; display:flex; flex-direction:column; justify-content:center; padding:0 32px; }
+  .logo-badge{
+    width:64px; height:64px; border-radius:18px;
+    background:linear-gradient(155deg, var(--amber), #C97F1D);
+    display:flex; align-items:center; justify-content:center;
+    font-family:var(--font-display); font-weight:700; font-size:22px; color:var(--amber-ink);
+    margin:0 auto 18px;
+    box-shadow:0 10px 24px rgba(231,169,60,.25);
+  }
+  .brand-name{ text-align:center; font-family:var(--font-display); font-size:24px; font-weight:700; }
+  .brand-tag{ text-align:center; color:var(--muted); font-size:13px; margin-top:4px; margin-bottom:36px; }
+  .field{ margin-bottom:14px; }
+  .field label{ font-size:12px; color:var(--muted); font-weight:600; display:block; margin-bottom:6px; }
+  .field input{
+    width:100%; background:var(--surface-alt); border:1px solid var(--line);
+    border-radius:var(--radius-sm); padding:13px 14px; color:var(--cream);
+    font-family:var(--font-body); font-size:14px; outline:none;
+  }
+  .field input:focus{ border-color:var(--amber); }
+  .btn{
+    display:flex; align-items:center; justify-content:center; gap:8px;
+    border:none; border-radius:14px; padding:14px 18px; font-family:var(--font-body);
+    font-weight:700; font-size:14px; cursor:pointer; width:100%;
+    transition:transform .12s ease, filter .12s ease;
+  }
+  .btn:active{ transform:scale(.97); }
+  .btn-primary{ background:var(--amber); color:var(--amber-ink); margin-top:8px; }
+  .btn-primary:hover{ filter:brightness(1.06); }
+  .btn-ghost{ background:transparent; border:1px solid var(--line); color:var(--cream); }
+  .forgot{ text-align:center; margin-top:14px; font-size:12px; color:var(--muted); text-decoration:underline; cursor:pointer; }
+
+  .role-pick{ padding:0 26px; margin-top:auto; margin-bottom:auto; }
+  .role-card{
+    display:flex; align-items:center; gap:14px; background:var(--surface-alt);
+    border:1px solid var(--line); border-radius:16px; padding:14px 16px; margin-bottom:10px; cursor:pointer;
+  }
+  .role-card:hover{ border-color:var(--amber); }
+  .avatar{
+    width:38px; height:38px; border-radius:50%; background:var(--surface-hi);
+    display:flex; align-items:center; justify-content:center; font-weight:700; font-size:13px;
+    font-family:var(--font-display);
+  }
+  .role-card .name{ font-weight:700; font-size:14px; }
+  .role-card .sub{ font-size:11px; color:var(--muted); }
+
+  /* ---------- Top bar ---------- */
+  .topbar{ display:flex; align-items:center; justify-content:space-between; padding:0 20px 8px; }
+  .icon-btn{
+    width:38px; height:38px; border-radius:12px; background:var(--surface-alt); border:1px solid var(--line);
+    display:flex; align-items:center; justify-content:center; cursor:pointer; font-size:16px;
+  }
+
+  /* ---------- Cards ---------- */
+  .card{
+    background:var(--surface); border:1px solid var(--line); border-radius:var(--radius);
+    padding:16px; margin-bottom:14px;
+  }
+  .card-title{ font-family:var(--font-display); font-size:13px; font-weight:700; text-transform:uppercase; letter-spacing:.08em; color:var(--muted); margin-bottom:10px; }
+  .staff-row{ display:flex; align-items:center; gap:10px; padding:7px 0; font-size:14px; font-weight:600; }
+  .dot{ width:8px; height:8px; border-radius:50%; background:var(--lime); box-shadow:0 0 8px var(--lime); }
+  .dot.off{ background:var(--muted); box-shadow:none; opacity:.5; }
+  .warn-row{ display:flex; align-items:center; gap:10px; font-size:14px; font-weight:700; color:var(--amber); }
+  .event-card{ display:flex; justify-content:space-between; align-items:center; }
+  .event-date{
+    width:52px; height:52px; border-radius:14px; background:var(--surface-hi);
+    display:flex; flex-direction:column; align-items:center; justify-content:center; flex-shrink:0;
+  }
+  .event-date .d{ font-family:var(--font-display); font-weight:700; font-size:17px; line-height:1; }
+  .event-date .m{ font-size:9px; text-transform:uppercase; color:var(--muted); letter-spacing:.06em; }
+  .feed-item{ font-size:13px; padding:6px 0; color:var(--cream-dim); }
+  .feed-item b{ color:var(--cream); }
+
+  /* ---------- Bottom nav ---------- */
+  .bottomnav{
+    position:absolute; bottom:0; left:0; right:0; height:78px;
+    background:var(--surface); border-top:1px solid var(--line);
+    display:flex; align-items:center; justify-content:space-around;
+    padding-bottom:14px; z-index:30;
+  }
+  .nav-item{ display:flex; flex-direction:column; align-items:center; gap:4px; color:var(--muted); font-size:10px; font-weight:700; cursor:pointer; }
+  .nav-item.active{ color:var(--amber); }
+  .nav-item .ic{ font-size:18px; }
+
+  /* ---------- SOS ---------- */
+  .sos-fab{
+    position:absolute; right:18px; bottom:96px; z-index:35;
+    width:60px; height:60px; border-radius:50%;
+    background:radial-gradient(circle at 35% 30%, #FF6C52, var(--red));
+    display:flex; align-items:center; justify-content:center;
+    font-family:var(--font-display); font-weight:700; color:#fff; font-size:13px;
+    box-shadow:0 8px 24px rgba(226,84,58,.5);
+    cursor:pointer; border:2px solid rgba(255,255,255,.25);
+    animation:pulse 2.4s infinite;
+  }
+  @keyframes pulse{ 0%,100%{box-shadow:0 8px 24px rgba(226,84,58,.5);} 50%{box-shadow:0 8px 34px rgba(226,84,58,.85);} }
+
+  .toast{
+    position:absolute; left:20px; right:20px; bottom:100px; z-index:60;
+    background:var(--surface-hi); border:1px solid var(--amber); border-radius:14px;
+    padding:12px 14px; font-size:13px; font-weight:700; display:flex; gap:10px; align-items:center;
+    transform:translateY(20px); opacity:0; pointer-events:none; transition:all .3s ease;
+  }
+  .toast.show{ transform:translateY(0); opacity:1; }
+  .toast.alert{ border-color:var(--red); }
+
+  /* ---------- Schedule grid ---------- */
+  .week-scroll{ overflow-x:auto; }
+  .week-grid{ display:grid; grid-template-columns:70px repeat(7, 68px); gap:6px; min-width:550px; }
+  .wh{ font-size:10px; color:var(--muted); text-align:center; font-weight:700; text-transform:uppercase; padding:4px 0; }
+  .wname{ font-size:12px; font-weight:700; display:flex; align-items:center; }
+  .shift{
+    background:var(--surface-hi); border-radius:8px; padding:6px 4px; text-align:center; font-size:10px; font-weight:700; color:var(--lime);
+  }
+  .shift.off{ background:transparent; border:1px dashed var(--line); color:var(--muted); font-weight:600; }
+  .shift.mine{ outline:1.5px solid var(--amber); }
+
+  /* ---------- Checklist ---------- */
+  .check-item{
+    display:flex; align-items:center; gap:12px; background:var(--surface); border:1px solid var(--line);
+    border-radius:14px; padding:14px; margin-bottom:9px; cursor:pointer; font-size:14px; font-weight:600;
+  }
+  .check-box{ width:20px; height:20px; border-radius:6px; border:2px solid var(--muted); flex-shrink:0; display:flex; align-items:center; justify-content:center; font-size:12px; }
+  .check-item.done{ opacity:.55; }
+  .check-item.done .check-box{ background:var(--lime); border-color:var(--lime); color:#0F1E18; }
+  .check-item.done span.label{ text-decoration:line-through; }
+
+  .done-screen{ flex:1; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:6px; padding:0 30px; text-align:center; }
+  .done-circle{
+    width:88px; height:88px; border-radius:50%; background:var(--surface-hi); border:2px solid var(--lime);
+    display:flex; align-items:center; justify-content:center; font-size:38px; margin-bottom:14px;
+  }
+
+  /* ---------- Avisos ---------- */
+  .aviso-card{ background:var(--surface); border:1px solid var(--line); border-left:3px solid var(--amber); border-radius:14px; padding:13px 14px; margin-bottom:10px; }
+  .aviso-card .txt{ font-size:14px; font-weight:600; line-height:1.4; }
+  .aviso-card .meta{ font-size:11px; color:var(--muted); margin-top:6px; }
+  .fab-add{
+    position:absolute; right:18px; bottom:96px; z-index:32;
+    background:var(--amber); color:var(--amber-ink); border-radius:16px; padding:12px 18px;
+    font-weight:800; font-size:13px; display:flex; align-items:center; gap:6px; cursor:pointer;
+    box-shadow:0 8px 20px rgba(231,169,60,.35);
+  }
+
+  /* ---------- Modal ---------- */
+  .modal-back{
+    position:absolute; inset:0; background:rgba(5,10,7,.7); z-index:70;
+    display:none; align-items:flex-end; justify-content:center;
+  }
+  .modal-back.show{ display:flex; }
+  .modal-sheet{
+    background:var(--surface); border-radius:22px 22px 0 0; border:1px solid var(--line); border-bottom:none;
+    width:100%; padding:22px 20px 28px; animation:slideup .28s ease;
+  }
+  @keyframes slideup{ from{transform:translateY(30px); opacity:0;} to{transform:translateY(0); opacity:1;} }
+  .modal-sheet textarea, .modal-sheet input{
+    width:100%; background:var(--surface-alt); border:1px solid var(--line); border-radius:12px;
+    padding:12px; color:var(--cream); font-family:var(--font-body); font-size:14px; margin-bottom:12px; outline:none;
+  }
+  .modal-sheet textarea:focus, .modal-sheet input:focus{ border-color:var(--amber); }
+  .photo-box{
+    border:1.5px dashed var(--line); border-radius:14px; padding:22px; text-align:center; color:var(--muted);
+    font-size:13px; font-weight:600; margin-bottom:12px; cursor:pointer;
+  }
+  .photo-box:hover{ border-color:var(--amber); color:var(--amber); }
+  .close-x{ text-align:right; font-size:13px; color:var(--muted); cursor:pointer; margin-bottom:6px; }
+
+  /* ---------- Funcionários ---------- */
+  .staff-card{ display:flex; align-items:center; gap:12px; background:var(--surface); border:1px solid var(--line); border-radius:16px; padding:13px 14px; margin-bottom:10px; cursor:pointer; }
+  .staff-card .info{ flex:1; }
+  .staff-card .info .n{ font-weight:700; font-size:14px; }
+  .staff-card .info .h{ font-size:12px; color:var(--muted); }
+  .badge-ok{ font-size:16px; }
+
+  .drawer{
+    position:absolute; inset:0; background:var(--bg); z-index:55; display:none; flex-direction:column; padding-top:44px;
+  }
+  .drawer.show{ display:flex; }
+  .tabs{ display:flex; gap:6px; padding:0 20px 12px; }
+  .tab{ font-size:11px; font-weight:700; padding:7px 12px; border-radius:20px; background:var(--surface-alt); border:1px solid var(--line); color:var(--muted); cursor:pointer; }
+  .tab.active{ background:var(--amber); color:var(--amber-ink); border-color:var(--amber); }
+
+  /* ---------- Settings ---------- */
+  .set-row{ display:flex; align-items:center; justify-content:space-between; background:var(--surface); border:1px solid var(--line); border-radius:14px; padding:14px 16px; margin-bottom:10px; font-size:14px; font-weight:600; cursor:pointer; }
+  .switch{ width:42px; height:24px; border-radius:20px; background:var(--surface-hi); position:relative; border:1px solid var(--line); flex-shrink:0; }
+  .switch::after{ content:''; position:absolute; width:18px; height:18px; border-radius:50%; background:var(--muted); top:2px; left:2px; transition:all .2s; }
+  .switch.on{ background:var(--amber); border-color:var(--amber); }
+  .switch.on::after{ left:20px; background:var(--amber-ink); }
+
+  /* ---------- Role toggle (prototype helper, not part of real app) ---------- */
+  .proto-panel{
+    width:260px; background:var(--surface); border:1px solid var(--line); border-radius:18px; padding:18px;
+    color:var(--cream); font-family:var(--font-body);
+  }
+  .proto-panel h3{ font-size:13px; text-transform:uppercase; letter-spacing:.08em; color:var(--muted); margin-bottom:12px; }
+  .proto-btn{
+    display:block; width:100%; text-align:left; background:var(--surface-alt); border:1px solid var(--line);
+    color:var(--cream); padding:10px 12px; border-radius:10px; margin-bottom:8px; font-size:13px; font-weight:600; cursor:pointer;
+  }
+  .proto-btn.on{ border-color:var(--amber); color:var(--amber); }
+  .proto-note{ font-size:12px; color:var(--muted); line-height:1.5; margin-top:14px; }
+</style>
+</head>
+<body>
+
+<div class="stage">
+
+  <!-- ===================== PHONE ===================== -->
+  <div class="phone" id="phone">
+    <div class="notch"></div>
+    <div class="status-time">9:41</div>
+
+    <!-- SCREEN: LOGIN -->
+    <div class="screen active" data-screen="login">
+      <div class="login-wrap">
+        <div class="logo-badge">CF</div>
+        <div class="brand-name">ClubFlow</div>
+        <div class="brand-tag">Gestão diária do clube</div>
+        <div class="field"><label>Email</label><input type="text" value="pedro@clube.pt" /></div>
+        <div class="field"><label>Palavra-passe</label><input type="password" value="••••••••" /></div>
+        <button class="btn btn-primary" onclick="goScreen('roleSelect')">Entrar</button>
+        <div class="forgot">Esqueci-me da palavra-passe</div>
+      </div>
+    </div>
+
+    <!-- SCREEN: ROLE SELECT (protótipo — simula sessões diferentes) -->
+    <div class="screen" data-screen="roleSelect">
+      <div class="topbar"><div></div><div></div></div>
+      <div class="role-pick">
+        <div class="eyebrow" style="padding-left:2px; margin-bottom:14px;">Entrar como</div>
+        <div class="role-card" onclick="loginAs('admin','Pedro')">
+          <div class="avatar">PD</div>
+          <div><div class="name">Pedro</div><div class="sub">Administrador</div></div>
+        </div>
+        <div class="role-card" onclick="loginAs('staff','Miguel')">
+          <div class="avatar">MG</div>
+          <div><div class="name">Miguel</div><div class="sub">Funcionário — Bar</div></div>
+        </div>
+        <div class="role-card" onclick="loginAs('staff','Tânia')">
+          <div class="avatar">TN</div>
+          <div><div class="name">Tânia</div><div class="sub">Funcionária — Bar</div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- SCREEN: DASHBOARD -->
+    <div class="screen" data-screen="dashboard">
+      <div class="topbar">
+        <div><div class="eyebrow" id="dashDate">Terça-feira, 14 Julho</div><div class="greet" id="dashGreet">Bom dia Pedro 👋</div></div>
+        <div class="icon-btn" onclick="goScreen('definicoes')">⚙️</div>
+      </div>
+      <div class="scroll">
+
+        <!-- ADMIN dashboard content -->
+        <div id="dashAdmin">
+          <div class="card">
+            <div class="card-title">Hoje trabalham</div>
+            <div class="staff-row"><span class="dot"></span>Miguel — Bar (09-18)</div>
+            <div class="staff-row"><span class="dot"></span>Tânia — Bar (18-01)</div>
+            <div class="staff-row"><span class="dot"></span>Ana — Receção (09-18)</div>
+            <div class="staff-row"><span class="dot off"></span>Andreia — Folga</div>
+          </div>
+          <div class="card" onclick="goScreen('checklists')" style="cursor:pointer;">
+            <div class="warn-row">⚠️ 3 tarefas por concluir</div>
+          </div>
+          <div class="card event-card">
+            <div>
+              <div class="card-title" style="margin-bottom:4px;">Próximo evento</div>
+              <div style="font-weight:700; font-size:15px;">Summer Party</div>
+              <div class="muted">18h00 · Campo Central</div>
+            </div>
+            <div class="event-date"><div class="d">26</div><div class="m">Jul</div></div>
+          </div>
+          <div class="card">
+            <div class="card-title">Últimos avisos</div>
+            <div class="feed-item">✔️ <b>Miguel</b> terminou a checklist de abertura</div>
+            <div class="feed-item">⚠️ <b>Tânia</b> reportou um problema no Campo 2</div>
+          </div>
+          <button class="btn btn-ghost" style="border-color:var(--red); color:var(--red);" onclick="simulateSOS()">🔴 Simular pedido de SOS (Tânia)</button>
+        </div>
+
+        <!-- STAFF dashboard content -->
+        <div id="dashStaff" style="display:none;">
+          <div class="card">
+            <div class="card-title">O teu turno hoje</div>
+            <div style="font-size:26px; font-family:var(--font-display); font-weight:700;">09:00 – 18:00</div>
+            <div class="muted">Bar · Entrada pelo campo 1</div>
+          </div>
+          <div class="card" onclick="goScreen('checklists')" style="cursor:pointer;">
+            <div class="card-title">Checklist de abertura</div>
+            <div class="warn-row">☐ 5 tarefas por fazer</div>
+          </div>
+          <div class="card">
+            <div class="card-title">Avisos</div>
+            <div class="feed-item">📢 Amanhã torneio às 18h</div>
+            <div class="feed-item">📢 Campo 2 encerrado hoje</div>
+          </div>
+          <div class="net-divider"><span></span></div>
+          <div class="muted" style="text-align:center; margin-bottom:8px;">Precisas de ajuda urgente no local?</div>
+        </div>
+
+      </div>
+      <div class="sos-fab" onclick="pressSOS()">SOS</div>
+      <div class="bottomnav" id="bottomnav"></div>
+      <div class="toast" id="toast"></div>
+    </div>
+
+    <!-- SCREEN: HORÁRIOS -->
+    <div class="screen" data-screen="horarios">
+      <div class="topbar"><div><div class="eyebrow">Esta semana</div><h2 style="font-size:19px;">Horários</h2></div><div class="icon-btn" onclick="goScreen('dashboard')">✕</div></div>
+      <div class="scroll">
+        <div class="week-scroll">
+          <div class="week-grid">
+            <div class="wh"></div><div class="wh">Seg</div><div class="wh">Ter</div><div class="wh">Qua</div><div class="wh">Qui</div><div class="wh">Sex</div><div class="wh">Sáb</div><div class="wh">Dom</div>
+
+            <div class="wname">Miguel</div>
+            <div class="shift">09-18</div><div class="shift off">Folga</div><div class="shift">13-22</div><div class="shift">09-18</div><div class="shift">09-18</div><div class="shift off">Folga</div><div class="shift">13-22</div>
+
+            <div class="wname">Pedro</div>
+            <div class="shift">09-18</div><div class="shift">09-18</div><div class="shift off">Folga</div><div class="shift">09-18</div><div class="shift">09-18</div><div class="shift">09-18</div><div class="shift off">Folga</div>
+
+            <div class="wname">Tânia</div>
+            <div class="shift">18-01</div><div class="shift">18-01</div><div class="shift">18-01</div><div class="shift off">Folga</div><div class="shift">18-01</div><div class="shift">18-01</div><div class="shift off">Folga</div>
+
+            <div class="wname">Ana</div>
+            <div class="shift off">Folga</div><div class="shift">09-14</div><div class="shift">09-14</div><div class="shift">09-14</div><div class="shift off">Folga</div><div class="shift">09-14</div><div class="shift">09-14</div>
+          </div>
+        </div>
+        <div class="net-divider"><span></span></div>
+        <div class="muted">Toca num turno para editar horas ou trocar com outro colega.</div>
+      </div>
+      <div class="fab-add" id="addSchedule" onclick="openModal('modalSchedule')">➕ Criar horário</div>
+      <div class="bottomnav" id="bottomnav2"></div>
+    </div>
+
+    <!-- SCREEN: CHECKLISTS -->
+    <div class="screen" data-screen="checklists">
+      <div class="topbar"><div><div class="eyebrow">Bar · Abertura</div><h2 style="font-size:19px;">Checklist</h2></div><div class="icon-btn" onclick="goScreen('dashboard')">✕</div></div>
+      <div class="scroll" id="checklistScroll">
+        <div class="check-item" data-id="1" onclick="toggleCheck(this)"><div class="check-box"></div><span class="label">Abrir a caixa</span></div>
+        <div class="check-item" data-id="2" onclick="toggleCheck(this)"><div class="check-box"></div><span class="label">Ligar as luzes</span></div>
+        <div class="check-item" data-id="3" onclick="toggleCheck(this)"><div class="check-box"></div><span class="label">Preparar o café</span></div>
+        <div class="check-item" data-id="4" onclick="toggleCheck(this)"><div class="check-box"></div><span class="label">Ver os campos</span></div>
+        <div class="check-item" data-id="5" onclick="toggleCheck(this)"><div class="check-box"></div><span class="label">Limpar a entrada</span></div>
+      </div>
+      <div style="padding:14px 20px 30px;">
+        <button class="btn btn-primary" onclick="finishChecklist()">Concluir</button>
+      </div>
+    </div>
+
+    <!-- SCREEN: CHECKLIST DONE -->
+    <div class="screen" data-screen="checklistDone">
+      <div class="done-screen">
+        <div class="done-circle">✔️</div>
+        <h2 style="font-size:20px;">Checklist concluída</h2>
+        <div class="muted" id="doneTime">10:12 · Miguel</div>
+        <button class="btn btn-ghost" style="margin-top:26px;" onclick="goScreen('dashboard')">Voltar ao início</button>
+      </div>
+    </div>
+
+    <!-- SCREEN: AVISOS -->
+    <div class="screen" data-screen="avisos">
+      <div class="topbar"><div><div class="eyebrow">Mural</div><h2 style="font-size:19px;">📢 Avisos</h2></div><div class="icon-btn" onclick="goScreen('dashboard')">✕</div></div>
+      <div class="scroll" id="avisosList">
+        <div class="aviso-card"><div class="txt">Amanhã torneio às 18h — reforço na receção.</div><div class="meta">Pedro · hoje 08:40</div></div>
+        <div class="aviso-card"><div class="txt">Alteração do horário de sábado, ver escala atualizada.</div><div class="meta">Pedro · ontem</div></div>
+        <div class="aviso-card"><div class="txt">Campo 2 encerrado para manutenção.</div><div class="meta">Pedro · ontem</div></div>
+      </div>
+      <div class="fab-add" id="addAviso" onclick="openModal('modalAviso')">➕ Novo aviso</div>
+      <div class="bottomnav" id="bottomnav3"></div>
+    </div>
+
+    <!-- SCREEN: INCIDÊNCIAS -->
+    <div class="screen" data-screen="incidencia">
+      <div class="topbar"><div><div class="eyebrow">Reportar</div><h2 style="font-size:19px;">Nova incidência</h2></div><div class="icon-btn" onclick="goScreen('dashboard')">✕</div></div>
+      <div class="scroll">
+        <div class="photo-box" onclick="alert('Simulação: a câmara abriria aqui.')">📷 Tirar fotografia</div>
+        <div class="field"><label>Descrição</label><textarea rows="5" placeholder="Descreve o que aconteceu..."></textarea></div>
+        <button class="btn btn-primary" onclick="submitIncident()">Enviar</button>
+      </div>
+    </div>
+
+    <!-- SCREEN: FUNCIONÁRIOS -->
+    <div class="screen" data-screen="funcionarios">
+      <div class="topbar"><div><div class="eyebrow">Equipa</div><h2 style="font-size:19px;">Funcionários</h2></div><div class="icon-btn" onclick="goScreen('dashboard')">✕</div></div>
+      <div class="scroll">
+        <div class="staff-card" onclick="openStaff('Miguel','40 horas esta semana')"><div class="avatar">MG</div><div class="info"><div class="n">Miguel</div><div class="h">40 horas</div></div><div class="badge-ok">✔️</div></div>
+        <div class="staff-card" onclick="openStaff('Tânia','38 horas esta semana')"><div class="avatar">TN</div><div class="info"><div class="n">Tânia</div><div class="h">38 horas</div></div><div class="badge-ok">✔️</div></div>
+        <div class="staff-card" onclick="openStaff('Ana','20 horas esta semana')"><div class="avatar">AN</div><div class="info"><div class="n">Ana</div><div class="h">20 horas</div></div><div class="badge-ok">✔️</div></div>
+        <div class="staff-card" onclick="openStaff('Andreia','0 horas esta semana')"><div class="avatar">AD</div><div class="info"><div class="n">Andreia</div><div class="h">0 horas · folga</div></div><div class="badge-ok">✔️</div></div>
+      </div>
+      <div class="bottomnav" id="bottomnav4"></div>
+    </div>
+
+    <!-- SCREEN: DEFINIÇÕES -->
+    <div class="screen" data-screen="definicoes">
+      <div class="topbar"><div><div class="eyebrow">Conta</div><h2 style="font-size:19px;">Definições</h2></div><div class="icon-btn" onclick="goScreen('dashboard')">✕</div></div>
+      <div class="scroll">
+        <div class="set-row" id="rowCreate">➕ Criar funcionário <span class="muted">›</span></div>
+        <div class="set-row">🔑 Alterar palavra-passe <span class="muted">›</span></div>
+        <div class="set-row">Notificações <div class="switch on" id="swNotif" onclick="toggleSwitch(this)"></div></div>
+        <div class="set-row">Tema escuro <div class="switch on" id="swTheme" onclick="toggleTheme(this)"></div></div>
+        <div class="net-divider"><span></span></div>
+        <button class="btn btn-ghost" onclick="goScreen('login')">Terminar sessão</button>
+      </div>
+    </div>
+
+    <!-- DRAWER: STAFF DETAIL -->
+    <div class="drawer" id="staffDrawer">
+      <div class="topbar"><div><div class="eyebrow">Funcionário</div><h2 id="staffName" style="font-size:19px;">Miguel</h2></div><div class="icon-btn" onclick="closeStaff()">✕</div></div>
+      <div class="tabs">
+        <div class="tab active">Horário</div>
+        <div class="tab">Checklists</div>
+        <div class="tab">Horas</div>
+        <div class="tab">Ocorrências</div>
+      </div>
+      <div class="scroll">
+        <div class="card">
+          <div class="card-title">Resumo</div>
+          <div class="staff-row" id="staffHours">40 horas esta semana</div>
+        </div>
+        <div class="card">
+          <div class="card-title">Turnos</div>
+          <div class="feed-item">Segunda · 09:00–18:00</div>
+          <div class="feed-item">Quarta · 13:00–22:00</div>
+          <div class="feed-item">Quinta · 09:00–18:00</div>
+        </div>
+        <div class="card">
+          <div class="card-title">Checklists feitas</div>
+          <div class="feed-item">✔️ Abertura — hoje, 10:12</div>
+          <div class="feed-item">✔️ Fecho — ontem, 22:04</div>
+        </div>
+        <div class="card">
+          <div class="card-title">Ocorrências</div>
+          <div class="feed-item">⚠️ Campo 2 — luz avariada</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- MODAL: NOVO AVISO -->
+    <div class="modal-back" id="modalAviso">
+      <div class="modal-sheet">
+        <div class="close-x" onclick="closeModal('modalAviso')">Fechar ✕</div>
+        <h3 style="margin-bottom:12px;">Novo aviso</h3>
+        <textarea rows="3" placeholder="Escreve o aviso..."></textarea>
+        <button class="btn btn-primary" onclick="postAviso()">Publicar</button>
+      </div>
+    </div>
+
+    <!-- MODAL: CRIAR HORÁRIO -->
+    <div class="modal-back" id="modalSchedule">
+      <div class="modal-sheet">
+        <div class="close-x" onclick="closeModal('modalSchedule')">Fechar ✕</div>
+        <h3 style="margin-bottom:12px;">Criar horário</h3>
+        <input type="text" placeholder="Funcionário (ex: Ana)" />
+        <input type="text" placeholder="Dia (ex: Sexta)" />
+        <input type="text" placeholder="Horas (ex: 09:00–18:00)" />
+        <button class="btn btn-primary" onclick="closeModal('modalSchedule')">Guardar</button>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- ===================== PROTOTYPE CONTROL PANEL ===================== -->
+  <div class="proto-panel">
+    <h3>Painel do protótipo</h3>
+    <button class="proto-btn on" id="btnAdmin" onclick="loginAs('admin','Pedro')">👤 Ver como Administrador</button>
+    <button class="proto-btn" id="btnStaff" onclick="loginAs('staff','Miguel')">👤 Ver como Funcionário</button>
+    <div class="net-divider"><span></span></div>
+    <button class="proto-btn" onclick="goScreen('incidencia')">📷 Ecrã de incidência</button>
+    <button class="proto-btn" onclick="goScreen('login')">↩ Voltar ao login</button>
+    <div class="proto-note">Este painel é só para navegares o protótipo — não existe na app final. Toca no botão SOS 🔴 dentro do telemóvel para simular o alerta.</div>
+  </div>
+
+</div>
+
+<script>
+let state = { role:'admin', name:'Pedro' };
+
+const navAdmin = [
+  {id:'dashboard', ic:'🏠', label:'Início'},
+  {id:'horarios', ic:'🗓️', label:'Horários'},
+  {id:'checklists', ic:'✅', label:'Checklists'},
+  {id:'avisos', ic:'📢', label:'Avisos'},
+  {id:'funcionarios', ic:'👥', label:'Equipa'},
+];
+const navStaff = [
+  {id:'dashboard', ic:'🏠', label:'Início'},
+  {id:'horarios', ic:'🗓️', label:'Horário'},
+  {id:'checklists', ic:'✅', label:'Checklist'},
+  {id:'avisos', ic:'📢', label:'Avisos'},
+];
+
+function renderNav(){
+  const items = state.role === 'admin' ? navAdmin : navStaff;
+  ['bottomnav','bottomnav2','bottomnav3','bottomnav4'].forEach(navId=>{
+    const el = document.getElementById(navId);
+    if(!el) return;
+    el.innerHTML = items.map(it => `<div class="nav-item" data-nav="${it.id}" onclick="goScreen('${it.id}')"><span class="ic">${it.ic}</span>${it.label}</div>`).join('');
+  });
+}
+
+function goScreen(id){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  document.getElementById('staffDrawer').classList.remove('show');
+  const target = document.querySelector(`.screen[data-screen="${id}"]`);
+  if(target) target.classList.add('active');
+  document.querySelectorAll('.nav-item').forEach(n=>n.classList.toggle('active', n.dataset.nav===id));
+
+  // role-specific extras
+  if(id==='horarios'){
+    document.getElementById('addSchedule').style.display = state.role==='admin' ? 'flex' : 'none';
+    document.querySelectorAll('.shift').forEach(s=>s.classList.remove('mine'));
+    if(state.role==='staff'){
+      document.querySelectorAll('.wname').forEach(w=>{
+        if(w.textContent.trim()===state.name){
+          let el = w.nextElementSibling;
+          while(el && el.classList.contains('shift')){ el.classList.add('mine'); el = el.nextElementSibling; }
+        }
+      });
+    }
+  }
+  if(id==='avisos'){
+    document.getElementById('addAviso').style.display = state.role==='admin' ? 'flex' : 'none';
+  }
+}
+
+function loginAs(role, name){
+  state.role = role; state.name = name;
+  document.getElementById('btnAdmin').classList.toggle('on', role==='admin');
+  document.getElementById('btnStaff').classList.toggle('on', role==='staff');
+  document.getElementById('dashAdmin').style.display = role==='admin' ? 'block':'none';
+  document.getElementById('dashStaff').style.display = role==='staff' ? 'block':'none';
+  document.getElementById('dashGreet').textContent = (role==='admin' ? 'Bom dia ' : 'Olá ') + name + ' 👋';
+  renderNav();
+  goScreen('dashboard');
+}
+
+function toggleCheck(el){
+  el.classList.toggle('done');
+  const box = el.querySelector('.check-box');
+  box.textContent = el.classList.contains('done') ? '✓' : '';
+}
+function finishChecklist(){
+  const now = new Date();
+  const hh = String(now.getHours()).padStart(2,'0');
+  const mm = String(now.getMinutes()).padStart(2,'0');
+  document.getElementById('doneTime').textContent = `${hh}:${mm} · ${state.name}`;
+  goScreen('checklistDone');
+}
+
+function openModal(id){ document.getElementById(id).classList.add('show'); }
+function closeModal(id){ document.getElementById(id).classList.remove('show'); }
+function postAviso(){
+  const ta = document.querySelector('#modalAviso textarea');
+  if(ta.value.trim()){
+    const card = document.createElement('div');
+    card.className='aviso-card';
+    card.innerHTML = `<div class="txt">${ta.value}</div><div class="meta">${state.name} · agora</div>`;
+    document.getElementById('avisosList').prepend(card);
+    ta.value='';
+  }
+  closeModal('modalAviso');
+}
+function submitIncident(){
+  showToast('✔️ Incidência enviada. Obrigado!', false);
+  setTimeout(()=>goScreen('dashboard'), 900);
+}
+
+function openStaff(name, hours){
+  document.getElementById('staffName').textContent = name;
+  document.getElementById('staffHours').textContent = hours;
+  document.getElementById('staffDrawer').classList.add('show');
+}
+function closeStaff(){ document.getElementById('staffDrawer').classList.remove('show'); }
+
+function toggleSwitch(el){ el.classList.toggle('on'); }
+function toggleTheme(el){
+  el.classList.toggle('on');
+  document.documentElement.classList.toggle('light', !el.classList.contains('on'));
+}
+
+function showToast(msg, isAlert){
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.toggle('alert', !!isAlert);
+  t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'), 3200);
+}
+function pressSOS(){
+  if(state.role==='admin'){
+    showToast('🔴 SOS enviado à equipa de suporte.', true);
+  } else {
+    showToast(`🔴 Pedido de SOS enviado — "${state.name} pediu ajuda no Bar."`, true);
+  }
+}
+function simulateSOS(){
+  goScreen('dashboard');
+  showToast('🔴 Tânia pediu ajuda no Bar.', true);
+}
+
+renderNav();
+loginAs('admin','Pedro');
+goScreen('login');
+</script>
+</body>
+</html>
